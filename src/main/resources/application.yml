@@ -1,0 +1,259 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: secure-ecommerce
+
+  datasource:
+    url: jdbc:h2:mem:testdb
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+    shared:
+      jdbc-url: jdbc:h2:mem:shared
+      username: sa
+      password:
+      driver-class-name: org.h2.Driver
+
+    tenant1:
+      jdbc-url: jdbc:h2:mem:tenant1
+      username: sa
+      password:
+      driver-class-name: org.h2.Driver
+
+    tenant2:
+      jdbc-url: jdbc:h2:mem:tenant2
+      username: sa
+      password:
+      driver-class-name: org.h2.Driver
+
+    tenant3:
+      jdbc-url: jdbc:h2:mem:tenant3
+      username: sa
+      password:
+      driver-class-name: org.h2.Driver
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: true
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+    show-sql: false
+
+    properties:
+      hibernate:
+        format_sql: true
+
+    open-in-view: false
+    defer-datasource-initialization: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+  security:
+    oauth2:
+      client:
+        registration:
+
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+
+            scope:
+              - email
+              - profile
+
+          github:
+            client-id: ${GITHUB_CLIENT_ID}
+            client-secret: ${GITHUB_CLIENT_SECRET}
+
+            scope:
+              - user:email
+              - read:user
+
+        provider:
+
+          google:
+            authorization-uri: https://accounts.google.com/o/oauth2/auth
+            token-uri: https://oauth2.googleapis.com/token
+            user-info-uri: https://www.googleapis.com/oauth2/v2/userinfo
+
+          github:
+            authorization-uri: https://github.com/login/oauth/authorize
+            token-uri: https://github.com/login/oauth/access_token
+            user-info-uri: https://api.github.com/user
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:your-256-bit-secret-key-change-in-production}
+
+    access-token-expiration: 900000
+    refresh-token-expiration: 604800000
+
+  rate-limiting:
+
+    login:
+      limit: 5
+      duration: 300000
+
+    api:
+      limit: 100
+      duration: 60000
+
+    password-reset:
+      limit: 3
+      duration: 3600000
+
+    oauth2:
+      limit: 10
+      duration: 300000
+
+    upload:
+      limit: 20
+      duration: 3600000
+
+    export:
+      limit: 5
+      duration: 3600000
+
+  password:
+    min-length: 8
+    require-uppercase: true
+    require-lowercase: true
+    require-digits: true
+    require-special-chars: true
+    history-size: 5
+
+  cors:
+    allowed-origins: ${ALLOWED_ORIGINS:http://localhost:3000,http://localhost:8080}
+    allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+    allowed-headers: "*"
+    allow-credentials: true
+
+jwt:
+  secret: ${JWT_SECRET:your-256-bit-secret-key-change-in-production}
+
+  expiration-ms: 900000
+  refresh-expiration-ms: 604800000
+
+  header: Authorization
+  prefix: "Bearer "
+
+oauth2:
+  authorized-redirect-uris:
+    - http://localhost:3000/oauth2/redirect
+    - http://localhost:8080/oauth2/redirect
+
+  allowed-origins:
+    - http://localhost:3000
+    - http://localhost:8080
+
+  auto-approve: false
+
+logging:
+  level:
+    com.ecommerce: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+  file:
+    name: logs/ecommerce-security.log
+    max-size: 10MB
+    max-history: 30
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+  endpoint:
+    health:
+      show-details: always
+
+  health:
+    db:
+      enabled: true
+
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+flyway:
+  enabled: false
+  locations: classpath:db/migration
+  baseline-on-migrate: true
+  validate-on-migrate: true
+
+load-balancer:
+  enabled: true
+
+  algorithm: round-robin
+
+  instances:
+    - localhost:8080
+    - localhost:8081
+    - localhost:8082
+
+  tenant-routing:
+    tenant1: localhost:8080
+    tenant2: localhost:8081
+    tenant3: localhost:8082
+
+  health-check-interval: 30
+  max-retries: 3
+  timeout: 5000
+
+application:
+  instance:
+    id: ${INSTANCE_ID:default}
+    region: ${INSTANCE_REGION:default}
+    zone: ${INSTANCE_ZONE:default}
+
+    shared: true
+
+    max-connections: 100
+    max-tenants: 10
+
+    instance-type: shared
+
+    auto-scaling: false
+
+    min-instances: 2
+    max-instances: 10
+
+    scale-up-threshold: 90
+    scale-down-threshold: 40
+
+info:
+  app:
+    name: Secure E-commerce Platform
+    version: 1.0.0
+    description: Multi-tenant secure e-commerce platform with JWT and OAuth2 authentication
+    architecture: Multi-tenant with load balancing
